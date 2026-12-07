@@ -41,17 +41,6 @@ def create_weight_list(init_weight_val, hidden_layer_list, x): # inits all weigh
     weight_list.append([np.array(prev_dim * [init_weight_val])]) # last layer
     return weight_list
 
-###############################################################
-
-def initialize_neural_network(): # TO DO: need to be able to have several inputs, so first layer has to be dynamic
-    layers = [np.array([2, 1])]
-    weights = [[np.array([0.15,0.15,0.15]), np.array([0.15,0.15,0.15])], [np.array([0.15,0.15,0.15])]]
-    y = -1
-    return [layers, weights, y]
-
-def theta_p(signal): # going to add a final_transform and final_transform_prime parameter to everything... might even make a class. Might be worth making classes for a lot of these constructions come to think of it
-    return 1 - np.tanh(signal)**2
-
 def theta(signal):
     return np.tanh(signal)
     
@@ -73,8 +62,7 @@ def forward_propogation(NN, k):
 
     return layers # TO DO: store signals as well, then make rest of computations use these
 
-def print_neural_network_state(neural_network):
-    layers = neural_network[0]
+def print_neural_network_state(layers):
     print("curr. neural network")
     for i in range(len(layers)):
         layer = ""
@@ -83,21 +71,23 @@ def print_neural_network_state(neural_network):
         print(layer)
     print()
 
-def backpropogation(neural_network): # TO DO: replace loops with np matrix operations
-    layers = neural_network[0]
-    weights = neural_network[1]
-    y = neural_network[2]
+def backpropogation(NN, layers_k, k): # TO DO: replace loops with np matrix operations
+    layers = layers_k
+    weights = NN.weights
+    y = NN.y[k]
+    theta_p = NN.final_transform_prime
     deltas = [[2 * (layers[-1][0] - y) * theta_p(weights[-1][0] @ layers[-2])]] # for efficiency, may want to just store the signals in a later iteration
     for i in range(len(weights)-1, 0, -1):
         delta_layer = []
         for j in range(1, len(layers[i])): # this can prob be done more cleanly... think of how to structure the algorithm in numpy
             j_delta_sum = 0
-            for k in range(len(weights[i])):
-                j_delta_sum += (1 - layers[i][j]**2) * deltas[-1][k] * weights[i][k][j]
+            for k_ in range(len(weights[i])):
+                j_delta_sum += (1 - layers[i][j]**2) * deltas[-1][k_] * weights[i][k_][j]
             delta_layer.append(j_delta_sum)
         deltas.append(delta_layer)
-
     return deltas
+
+############################################################### under construction 
 
 def sub_gradient(neural_network, deltas):
     layers = neural_network[0]

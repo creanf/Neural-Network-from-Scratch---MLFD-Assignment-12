@@ -1,12 +1,53 @@
 import numpy as np
 
+class NN:
+    def __init__(self, init_weight_val, hidden_layer_list, final_transform, x, y):
+        self.weights = create_weight_list(init_weight_val, hidden_layer_list, x)
+        self.x = x # where do you add 1s tho
+        self.y = y
+        if (final_transform == "tanh"):
+            self.final_transform = lambda s: np.tanh(s)
+            self.final_transform_prime = lambda s_: 1 - np.tanh(s_)**2 # can easily be generalized if our output isnt 1-d w/ np.eye, np.ones etc
+        elif (final_transform == "I"):
+            self.final_transform = lambda s: s
+            self.final_transform_prime = lambda s_: 1
+        elif (final_transform == "sign"):
+            self.final_transform = lambda s: 1 if s > 0 else -1
+            self.final_transform_prime = lambda s_: 0
+        else:
+            raise ValueError("output transforms may only be 'tanh', " \
+            "I', or 'sign'")
+
+    def forward_prop_points(self):
+        NN_x_list = []
+        for i in range(len(self.x)):
+            #NN_x_list.append(NN_x(self, i))
+            print()
+        
+
+def create_weight_list(init_weight_val, hidden_layer_list, x): # inits all weights at the same val, hidden layers doesnt include final layer
+    weight_list = []
+    input_dim = len(x[-1])
+    prev_dim = input_dim + 1
+    for i in range(len(hidden_layer_list)):
+        layer_list = []
+        for j in range(hidden_layer_list[i]): # note that this is just a number
+            w_i_j = np.array(prev_dim * [init_weight_val])
+            layer_list.append(w_i_j)
+        weight_list.append(layer_list)
+        prev_dim = hidden_layer_list[i] + 1
+    weight_list.append([np.array(prev_dim * [init_weight_val])]) # last layer
+    return weight_list
+
+###############################################################
+
 def initialize_neural_network(): # TO DO: need to be able to have several inputs, so first layer has to be dynamic
-    layers = [np.array([1, 2, 1])]
+    layers = [np.array([2, 1])]
     weights = [[np.array([0.15,0.15,0.15]), np.array([0.15,0.15,0.15])], [np.array([0.15,0.15,0.15])]]
     y = -1
     return [layers, weights, y]
 
-def theta_p(signal):
+def theta_p(signal): # going to add a final_transform and final_transform_prime parameter to everything... might even make a class. Might be worth making classes for a lot of these constructions come to think of it
     return 1 - np.tanh(signal)**2
 
 def theta(signal):
@@ -16,6 +57,8 @@ def forward_propogation(neural_network):
     layers = neural_network[0]
     weights = neural_network[1]
     y = neural_network[2]
+
+    layers[0] = np.insert(layers[0], 0, 1)
 
     for i in range(len(weights)):
         if (i < len(weights) - 1):
@@ -97,4 +140,8 @@ if __name__ == "__main__":
     deltas = backpropogation(neural_network)
     gradient_term = sub_gradient(neural_network, deltas)
     print_gradient_term(gradient_term)
+
+    ###########
+    # 1s are added in forward prop
+    nn = NN(0.15, [2], "tanh", [[1, 2]], -1)
 

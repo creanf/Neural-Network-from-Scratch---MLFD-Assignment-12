@@ -25,7 +25,17 @@ class NN:
             NN_x_layers.append(forward_propogation(self, i))
         return NN_x_layers
 
-        
+    def back_prop_points(self, layers):
+        NN_x_deltas = []
+        for i in range(len(self.x)):
+            NN_x_deltas.append(back_propogation(self, layers[i], i))
+        return NN_x_deltas
+
+    def gradient_points(self, layers, deltas):
+        NN_x_sub_gradients = []
+        for i in range(len(self.x)):
+            NN_x_sub_gradients.append(sub_gradient(self, deltas[i], layers[i], i))
+        return NN_x_sub_gradients
 
 def create_weight_list(init_weight_val, hidden_layer_list, x): # inits all weights at the same val, hidden layers doesnt include final layer
     weight_list = []
@@ -71,7 +81,7 @@ def print_neural_network_state(layers):
         print(layer)
     print()
 
-def backpropogation(NN, layers_k, k): # TO DO: replace loops with np matrix operations
+def back_propogation(NN, layers_k, k): # TO DO: replace loops with np matrix operations
     layers = layers_k
     weights = NN.weights
     y = NN.y[k]
@@ -87,12 +97,10 @@ def backpropogation(NN, layers_k, k): # TO DO: replace loops with np matrix oper
         deltas.append(delta_layer)
     return deltas
 
-############################################################### under construction 
-
-def sub_gradient(neural_network, deltas):
-    layers = neural_network[0]
-    weights = neural_network[1]
-    y = neural_network[2]
+def sub_gradient(NN, deltas_k, layers_k, k): # note that we have to average these eventually
+    deltas = deltas_k
+    layers = layers_k
+    y = NN.y[k]
 
     ein_term = 0.25 * (layers[-1][0] - y)**2
     sub_gradients = []
@@ -102,8 +110,8 @@ def sub_gradient(neural_network, deltas):
         delt_i = len(layers) - i - 1
         for j in range(len(deltas[delt_i])):
             sub_layer_gradient = []
-            for k in range(len(layers[i-1])):
-                sub_layer_gradient.append((1/4)*layers[i-1][k] * deltas[delt_i][j])
+            for k_ in range(len(layers[i-1])):
+                sub_layer_gradient.append((1/4)*layers[i-1][k_] * deltas[delt_i][j])
             layer_gradient.append(sub_layer_gradient)
         sub_gradients.append(layer_gradient)
 
@@ -124,17 +132,8 @@ def print_gradient_term(gradient_term):
     print()
     print(f"Ein term - {ein_term}")
 
-# TO DO: add final transform and adjust last delta based on this
 if __name__ == "__main__":
-    # Note that this initializes the network for one point, so this will kinda be done in a loop in later iterations
-    neural_network = initialize_neural_network()
-    neural_network = forward_propogation(neural_network)
-    print_neural_network_state(neural_network)
-    deltas = backpropogation(neural_network)
-    gradient_term = sub_gradient(neural_network, deltas)
-    print_gradient_term(gradient_term)
-
-    ###########
-    # 1s are added in forward prop
     nn = NN(0.15, [2], "tanh", [[2, 1]], [-1])
-
+    layers = nn.forward_prop_points()
+    deltas = nn.back_prop_points(layers)
+    gradient_terms = nn.gradient_points(layers, deltas)

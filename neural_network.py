@@ -1,5 +1,7 @@
 import numpy as np
 
+#DOING: making methods capatible w/ NN class and replacing my original neural network construction in main
+
 class NN:
     def __init__(self, init_weight_val, hidden_layer_list, final_transform, x, y):
         self.weights = create_weight_list(init_weight_val, hidden_layer_list, x)
@@ -15,14 +17,14 @@ class NN:
             self.final_transform = lambda s: 1 if s > 0 else -1
             self.final_transform_prime = lambda s_: 0
         else:
-            raise ValueError("output transforms may only be 'tanh', " \
-            "I', or 'sign'")
+            raise ValueError("output transforms may only be 'tanh', 'I', or 'sign'")
 
     def forward_prop_points(self):
-        NN_x_list = []
+        NN_x_layers = []
         for i in range(len(self.x)):
-            #NN_x_list.append(NN_x(self, i))
-            print()
+            NN_x_layers.append(forward_propogation(self, i))
+        return NN_x_layers
+
         
 
 def create_weight_list(init_weight_val, hidden_layer_list, x): # inits all weights at the same val, hidden layers doesnt include final layer
@@ -53,22 +55,23 @@ def theta_p(signal): # going to add a final_transform and final_transform_prime 
 def theta(signal):
     return np.tanh(signal)
     
-def forward_propogation(neural_network):
-    layers = neural_network[0]
-    weights = neural_network[1]
-    y = neural_network[2]
+def forward_propogation(NN, k):
+    layers = [np.array(NN.x[k])]
+    weights = NN.weights
+    final_transform = NN.final_transform
 
     layers[0] = np.insert(layers[0], 0, 1)
 
     for i in range(len(weights)):
         if (i < len(weights) - 1):
             layers.append(np.array([1]))
+            for j in range(len(weights[i])):
+                layers[-1] = np.append(layers[-1], theta(weights[i][j] @ layers[-2]))
         else:
-            layers.append(np.array([]))
-        for j in range(len(weights[i])):
-            layers[-1] = np.append(layers[-1], theta(weights[i][j] @ layers[-2]))
+            layers.append(np.array([])) # d(last layer) = 1
+            layers[-1] = np.append(layers[-1], final_transform(weights[-1][0] @ layers[-2]))
 
-    return neural_network
+    return layers # TO DO: store signals as well, then make rest of computations use these
 
 def print_neural_network_state(neural_network):
     layers = neural_network[0]
@@ -80,7 +83,7 @@ def print_neural_network_state(neural_network):
         print(layer)
     print()
 
-def backpropogation(neural_network):
+def backpropogation(neural_network): # TO DO: replace loops with np matrix operations
     layers = neural_network[0]
     weights = neural_network[1]
     y = neural_network[2]
@@ -143,5 +146,5 @@ if __name__ == "__main__":
 
     ###########
     # 1s are added in forward prop
-    nn = NN(0.15, [2], "tanh", [[1, 2]], -1)
+    nn = NN(0.15, [2], "tanh", [[2, 1]], [-1])
 

@@ -132,8 +132,43 @@ def print_gradient_term(gradient_term):
     print()
     print(f"Ein term - {ein_term}")
 
+# check our gradient calc
+def crude_gradient_check(NN):
+    layers = NN.forward_prop_points() # this is only used for problem one, where we only deal with one point 
+    Ein = (1/4)*(NN.y[-1] - layers[-1][-1][-1])**2
+    crude_gradients = []
+    for i in range(len(NN.weights)-1, -1, -1):
+        layer_i_gradients = []
+        for j in range(len(NN.weights[i])):
+            parameter_ij_gradients = []
+            for k in range(len(NN.weights[i][j])):
+                NN.weights[i][j][k] += 0.0001
+                layers_ = NN.forward_prop_points()
+                Ein_ = (1/4)*(NN.y[-1] - layers_[-1][-1][-1])**2
+                parameter_ij_gradients.append((Ein_ - Ein)/0.0001)
+                NN.weights[i][j][k] -= 0.0001
+            layer_i_gradients.append(parameter_ij_gradients)
+        crude_gradients.append(layer_i_gradients)
+    return [crude_gradients, Ein]
+
+
 if __name__ == "__main__":
     nn = NN(0.15, [2], "tanh", [[2, 1]], [-1])
     layers = nn.forward_prop_points()
     deltas = nn.back_prop_points(layers)
     gradient_terms = nn.gradient_points(layers, deltas)
+    for i in range(len(gradient_terms)):
+        print_gradient_term(gradient_terms[i])
+        print("perturbed gradient")
+        print_gradient_term(crude_gradient_check(nn))
+
+    print("===================")
+
+    nn = NN(0.15, [2], "I", [[2, 1]], [-1])
+    layers = nn.forward_prop_points()
+    deltas = nn.back_prop_points(layers)
+    gradient_terms = nn.gradient_points(layers, deltas)
+    for i in range(len(gradient_terms)):
+        print_gradient_term(gradient_terms[i])
+        print("perturbed gradient")
+        print_gradient_term(crude_gradient_check(nn))
